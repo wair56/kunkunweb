@@ -88,7 +88,7 @@ web/
 ├── frames/
 │   └── frames.json     # 1772 帧动画数据
 └── audio/
-    └── chicken_music.wav  # 背景音乐
+    └── chicken_music.mp3  # 背景音乐
 ```
 
 ## 📝 License

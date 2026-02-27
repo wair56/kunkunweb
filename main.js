@@ -237,30 +237,35 @@ function applyCustomColor(color) {
 // ========================================
 async function loadFrames() {
     try {
-        const response = await fetch('frames/frames.json');
+        const response = await fetch('frames/frames.json.gz');
+        const contentLength = +response.headers.get('Content-Length') || 2900000;
+        // 读取压缩数据并显示下载进度
         const reader = response.body.getReader();
-        const contentLength = +response.headers.get('Content-Length') || 13400000;
         let receivedLength = 0;
-        const chunks = [];
+        const compressedChunks = [];
         while (true) {
             const { done, value } = await reader.read();
             if (done) break;
-            chunks.push(value);
+            compressedChunks.push(value);
             receivedLength += value.length;
-            const progress = Math.min((receivedLength / contentLength) * 100, 99);
+            const progress = Math.min((receivedLength / contentLength) * 100, 95);
             dom.loadingBar.style.width = progress + '%';
             dom.loadingText.textContent = `正在加载帧数据... ${Math.round(progress)}%`;
         }
+        dom.loadingBar.style.width = '96%';
+        dom.loadingText.textContent = '正在解压帧数据...';
+        // 将下载的块合并为一个完整的压缩数据流
+        const compressedBlob = new Blob(compressedChunks);
+        // 使用浏览器原生 DecompressionStream 解压 gzip
+        const decompressedStream = compressedBlob.stream().pipeThrough(new DecompressionStream('gzip'));
+        const decompressedText = await new Response(decompressedStream).text();
         dom.loadingBar.style.width = '100%';
         dom.loadingText.textContent = '正在解析帧数据...';
-        const fullArray = new Uint8Array(receivedLength);
-        let pos = 0;
-        for (const chunk of chunks) { fullArray.set(chunk, pos); pos += chunk.length; }
-        state.frames = JSON.parse(new TextDecoder().decode(fullArray));
+        state.frames = JSON.parse(decompressedText);
         state.totalFrames = state.frames.length;
         state.isLoaded = true;
         dom.loadingText.textContent = `加载完成! ${state.totalFrames} 帧`;
-        state.audio = new Audio('audio/chicken_music.wav');
+        state.audio = new Audio('audio/chicken_music.mp3');
         state.audio.preload = 'auto';
         setTimeout(() => {
             dom.bootLoading.style.display = 'none';
