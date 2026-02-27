@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KunKun - ASCII 字符动画播放器</title>
+  <meta name="description" content="在浏览器中播放 ASCII 字符动画，支持多种颜色主题和趣味功能">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- 启动界面 -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-content">
+      <pre class="boot-logo">
+  ██╗  ██╗██╗   ██╗███╗   ██╗██╗  ██╗██╗   ██╗███╗   ██╗
+  ██║ ██╔╝██║   ██║████╗  ██║██║ ██╔╝██║   ██║████╗  ██║
+  █████╔╝ ██║   ██║██╔██╗ ██║█████╔╝ ██║   ██║██╔██╗ ██║
+  ██╔═██╗ ██║   ██║██║╚██╗██║██╔═██╗ ██║   ██║██║╚██╗██║
+  ██║  ██╗╚██████╔╝██║ ╚████║██║  ██╗╚██████╔╝██║ ╚████║
+  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+      </pre>
+      <div class="boot-subtitle">ASCII 字符动画播放器</div>
+      <div class="boot-loading" id="boot-loading">
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar"></div>
+        </div>
+        <div class="loading-text" id="loading-text">正在加载帧数据...</div>
+      </div>
+      <div class="boot-prompt" id="boot-prompt" style="display:none">
+        <span class="prompt-text">进入全屏获得最佳播放效果 [y/n]</span>
+        <span class="prompt-cursor">█</span>
+      </div>
+      <div class="boot-theme-bar" id="boot-theme-bar" style="display:none">
+        <button class="boot-theme-btn active" data-theme="classic-green" title="经典绿屏">🟢</button>
+        <button class="boot-theme-btn" data-theme="amber" title="琥珀复古">🟠</button>
+        <button class="boot-theme-btn" data-theme="ice-blue" title="冰蓝科技">🔵</button>
+        <button class="boot-theme-btn" data-theme="matrix-purple" title="矩阵紫雨">💜</button>
+        <button class="boot-theme-btn" data-theme="rainbow" title="彩虹渐变">🌈</button>
+        <button class="boot-theme-btn" data-theme="neon-random" title="霓虹随机">🎲</button>
+        <button class="boot-theme-btn" data-theme="lava" title="火焰熔岩">🔥</button>
+        <button class="boot-theme-btn" data-theme="cyberpunk" title="赛博朋克">🩵</button>
+        <button class="boot-theme-btn" data-theme="hacker" title="黑客帝国">☠️</button>
+        <button class="boot-theme-btn" data-theme="ocean" title="海洋深渊">🌊</button>
+        <button class="boot-theme-btn" data-theme="sakura" title="樱花粉">🌸</button>
+        <button class="boot-theme-btn" data-theme="thunder" title="雷电风暴">⚡</button>
+        <button class="boot-theme-btn" data-theme="frost" title="冰霜冻结">🥶</button>
+        <button class="boot-theme-btn" data-theme="vaporwave" title="蒸汽波">🪩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主播放器 -->
+  <div id="player" class="player" style="display:none">
+    <!-- 主题选择器 -->
+    <div class="theme-selector" id="theme-selector">
+      <button class="theme-toggle" id="theme-toggle" title="切换主题">🎨</button>
+      <div class="theme-dropdown" id="theme-dropdown">
+        <button class="theme-option active" data-theme="classic-green">🟢 经典绿屏</button>
+        <button class="theme-option" data-theme="amber">🟠 琥珀复古</button>
+        <button class="theme-option" data-theme="ice-blue">🔵 冰蓝科技</button>
+        <button class="theme-option" data-theme="matrix-purple">💜 矩阵紫雨</button>
+        <button class="theme-option" data-theme="rainbow">🌈 彩虹渐变</button>
+        <button class="theme-option" data-theme="neon-random">🎲 霓虹随机</button>
+        <button class="theme-option" data-theme="lava">🔥 火焰熔岩</button>
+        <button class="theme-option" data-theme="cyberpunk">🩵 赛博朋克</button>
+        <button class="theme-option" data-theme="hacker">☠️ 黑客帝国</button>
+        <button class="theme-option" data-theme="ocean">🌊 海洋深渊</button>
+        <button class="theme-option" data-theme="sakura">🌸 樱花粉</button>
+        <button class="theme-option" data-theme="thunder">⚡ 雷电风暴</button>
+        <button class="theme-option" data-theme="frost">🥶 冰霜冻结</button>
+        <button class="theme-option" data-theme="vaporwave">🪩 蒸汽波</button>
+        <!-- 自定义调色盘 -->
+        <div class="theme-custom-row">
+          <span class="theme-custom-label">🎨 自定义</span>
+          <input type="color" id="custom-color" class="custom-color-input" value="#00ff41">
+        </div>
+      </div>
+    </div>
+
+    <!-- CRT 扫描线效果 -->
+    <div class="scanlines"></div>
+
+    <!-- 派对模式粒子容器 -->
+    <div id="party-particles" class="party-particles"></div>
+
+    <!-- 弹幕层 -->
+    <div id="danmaku-layer" class="danmaku-layer"></div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ASCII 显示区域 -->
+    <div class="display-wrapper">
+      <pre id="ascii-display" class="ascii-display"></pre>
+    </div>
+
+    <!-- 弹幕输入栏 -->
+    <div class="danmaku-bar" id="danmaku-bar">
+      <button class="fun-btn danmaku-toggle" id="btn-danmaku" title="弹幕开关">💬</button>
+      <input type="text" id="danmaku-input" class="danmaku-input" placeholder="发一条弹幕..." maxlength="50">
+      <button class="danmaku-send" id="btn-danmaku-send">发送</button>
+    </div>
+
+    <!-- 趣味功能栏 -->
+    <div class="fun-bar" id="fun-bar">
+      <!-- 速度控制 -->
+      <div class="fun-group">
+        <label class="fun-label">🎚️ 速度</label>
+        <input type="range" id="speed-slider" class="speed-slider" min="0.25" max="3" step="0.25" value="1">
+        <span class="speed-value" id="speed-value">1x</span>
+      </div>
+      <div class="fun-divider"></div>
+      <!-- 缩放 -->
+      <div class="fun-group">
+        <label class="fun-label">🔍</label>
+        <input type="range" id="zoom-slider" class="speed-slider" min="0.3" max="2.5" step="0.1" value="1">
+        <span class="speed-value" id="zoom-value">1x</span>
+      </div>
+      <div class="fun-divider"></div>
+      <!-- 镜像 -->
+      <button class="fun-btn" id="btn-mirror" title="镜像翻转">🪞</button>
+      <!-- 倒放 -->
+      <button class="fun-btn" id="btn-reverse" title="倒放">⏪</button>
+      <!-- 派对模式 -->
+      <button class="fun-btn" id="btn-party" title="派对模式 🎉">🎉</button>
+      <!-- 故障模式 -->
+      <button class="fun-btn" id="btn-glitch" title="故障模式">👾</button>
+      <div class="fun-divider"></div>
+      <!-- 字符集 -->
+      <div class="fun-group">
+        <label class="fun-label">字符集</label>
+        <div class="charset-btns">
+          <button class="charset-btn active" data-charset="normal" title="默认">Aa</button>
+          <button class="charset-btn" data-charset="blocks" title="方块">█▓</button>
+          <button class="charset-btn" data-charset="braille" title="盲文">⠿⠶</button>
+          <button class="charset-btn" data-charset="dots" title="点阵">·•</button>
+          <button class="charset-btn" data-charset="emoji" title="表情">😀</button>
+        </div>
+      </div>
+      <div class="fun-divider"></div>
+      <!-- 复制帧 -->
+      <button class="fun-btn" id="btn-copy" title="复制当前帧">📋</button>
+      <!-- 弹幕开关 -->
+      <button class="fun-btn active" id="btn-danmaku-toggle" title="弹幕开关">💬</button>
+      <!-- 分享 -->
+      <button class="fun-btn" id="btn-share" title="分享给朋友">🔗</button>
+      <!-- 快捷键提示 -->
+      <button class="fun-btn" id="btn-help" title="快捷键">⌨️</button>
+    </div>
+
+    <!-- 控制栏 -->
+    <div class="controls">
+      <div class="controls-row">
+        <button id="btn-play" class="ctrl-btn" title="播放/暂停">▶</button>
+        <button id="btn-restart" class="ctrl-btn" title="重新播放">⟲</button>
+        <div class="progress-container" id="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <span class="time-display" id="time-display">0:00 / 0:00</span>
+        <span class="frame-display" id="frame-display">帧: 0/1772</span>
+        <button id="btn-fullscreen" class="ctrl-btn" title="全屏">⛶</button>
+      </div>
+    </div>
+
+    <!-- 快捷键面板 -->
+    <div class="help-panel" id="help-panel">
+      <div class="help-content">
+        <div class="help-title">⌨️ 快捷键</div>
+        <div class="help-grid">
+          <kbd>空格</kbd><span>播放/暂停</span>
+          <kbd>R</kbd><span>重新播放</span>
+          <kbd>F</kbd><span>全屏</span>
+          <kbd>←</kbd><span>后退 30 帧</span>
+          <kbd>→</kbd><span>前进 30 帧</span>
+          <kbd>M</kbd><span>镜像翻转</span>
+          <kbd>B</kbd><span>倒放</span>
+          <kbd>P</kbd><span>派对模式</span>
+          <kbd>G</kbd><span>故障模式</span>
+          <kbd>C</kbd><span>复制当前帧</span>
+          <kbd>[ ]</kbd><span>减速 / 加速</span>
+          <kbd>- =</kbd><span>缩小 / 放大</span>
+          <kbd>1-5</kbd><span>切换字符集</span>
+          <kbd>D</kbd><span>弹幕开关</span>
+          <kbd>Enter</kbd><span>发送弹幕</span>
+          <kbd>H</kbd><span>显示/隐藏此面板</span>
+        </div>
+        <div class="help-close">按任意键关闭</div>
+      </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div class="share-modal" id="share-modal">
+      <div class="share-content">
+        <div class="share-title">🔗 分享给朋友</div>
+        <div class="share-desc">输入一句话，对方打开链接时会以弹幕形式看到你的留言</div>
+        <input type="text" id="share-message" class="share-input" placeholder="写点什么给 TA..." maxlength="80">
+        <div class="share-preview" id="share-preview"></div>
+        <div class="share-actions">
+          <button class="share-btn-copy" id="btn-share-copy">📋 复制链接</button>
+          <button class="share-btn-close" id="btn-share-close">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 接收方欢迎弹幕（来自分享链接） -->
+    <div class="welcome-banner" id="welcome-banner" style="display:none">
+      <span class="welcome-text" id="welcome-text"></span>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+
+</html>
